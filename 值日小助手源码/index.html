@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#28694f">
+  <meta name="description" content="按日期轻松安排班级值日。导入同学名单，单人自由拖动，或四人小组一起安排。">
+  <title>值日小助手 · 班级值日排班</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="4"/><path d="M8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5"/></svg></span><span>值日小助手<small>让班级事务，井井有条</small></span></div>
+    <div class="top-actions"><span class="save-status" id="save-status"><i></i>已保存到本机</span><button class="text-button" id="help-button"><span data-icon="help"></span>使用指南</button></div>
+  </header>
+  <main class="app-shell">
+    <section class="page-heading">
+      <div><div class="eyebrow">CLASSROOM DUTY PLANNER</div><h1>今天谁值日<span class="title-dot">？</span></h1><p>把名字拖进日历，轻松安排每一天。</p></div>
+      <div class="heading-actions"><button class="button" id="undo-button" disabled><span data-icon="undo"></span>撤销</button><button class="button" id="print-button"><span data-icon="print"></span>打印值日表</button><button class="button primary" id="export-button"><span data-icon="download"></span>导出<span data-icon="chevron-down"></span></button><div id="export-menu" class="dropdown" hidden><button data-export="csv">导出本月表格（CSV）</button><button data-export="backup">下载完整备份（JSON）</button><button data-export="import">恢复备份</button></div></div>
+    </section>
+    <div class="workspace">
+      <aside class="roster-panel panel" id="roster-panel" aria-label="同学名单和小组">
+        <div class="panel-heading"><h2>同学名单 <span class="count-badge" id="student-count">24</span></h2><button class="icon-button" id="import-button" aria-label="管理同学名单" title="管理同学名单"><span data-icon="plus"></span></button></div>
+        <div class="demo-note" id="demo-note"><span data-icon="sparkle"></span><span>当前为示例名单</span><button id="replace-demo">换成我的</button></div>
+        <div class="segment" role="tablist" aria-label="选择排班方式"><button class="active" id="tab-students" role="tab" aria-selected="true">单个同学</button><button id="tab-groups" role="tab" aria-selected="false">四人小组</button></div>
+        <label class="search-field"><span data-icon="search"></span><input id="search-input" placeholder="搜索同学姓名…" aria-label="搜索同学或小组"><kbd>/</kbd></label>
+        <div class="roster-meta"><span id="roster-meta">拖动同学到右侧日期</span><span class="grip-small" data-icon="grip"></span></div>
+        <div class="roster-list" id="roster-list" role="tabpanel"></div>
+        <div class="group-actions" id="group-actions" hidden><button class="button" id="auto-group-button"><span data-icon="shuffle"></span>自动四人分组</button><button class="button" id="custom-group-button"><span data-icon="plus"></span>自建小组</button><p id="group-remainder"></p></div>
+        <div class="roster-footer"><span data-icon="move"></span><div>单人拖动，或整组安排<small>也可以先点名字，再点日期</small></div></div>
+        <div id="remove-zone" class="remove-zone" hidden><span data-icon="trash"></span>拖到这里取消这次值日</div>
+      </aside>
+      <section class="planner-column">
+        <div class="calendar-panel panel">
+          <div class="calendar-top"><div class="calendar-title-wrap"><input id="class-title" class="class-title" value="我们班的值日表" maxlength="50" aria-label="值日表标题"><span data-icon="pencil"></span></div><div class="calendar-top-right"><span class="tiny-label" id="month-summary"></span><button class="text-button danger-text" id="clear-month-button" title="清空当前月份"><span data-icon="eraser"></span>清空本月</button></div></div>
+          <div class="calendar-toolbar"><div class="month-control"><button id="prev-month" class="icon-button" aria-label="上一个月"><span data-icon="chevron-left"></span></button><button id="month-label" class="month-label" aria-label="选择月份">2026 年 10 月<span data-icon="chevron-down"></span></button><input type="month" id="month-input" aria-label="跳转月份" hidden><button id="next-month" class="icon-button" aria-label="下一个月"><span data-icon="chevron-right"></span></button><button id="today-button" class="today-button">本月</button></div><label class="toggle-label"><input type="checkbox" id="weekdays-toggle"><span class="toggle" aria-hidden="true"></span>只看工作日</label></div>
+          <div class="selection-bar" id="selection-bar" hidden><span></span><button class="text-button" id="cancel-selection">取消选择<span data-icon="close"></span></button></div>
+          <div class="weekdays" id="weekdays"></div><div class="calendar-grid" id="calendar-grid" aria-label="值日日历"></div>
+          <div class="calendar-footer"><span><i class="legend-dot"></i>已安排值日 <i class="legend-outline"></i>今天</span><span>每个日期建议 4 人 · 可自由增减</span></div>
+        </div>
+        <div class="bottom-row"><div class="hint-card"><span class="hint-icon" data-icon="lightbulb"></span><div><strong>排班有变？拖一下就好。</strong><p>日期里的名字可以拖到别的日期；抓住小组标题，可以整组移动。</p></div></div><button class="stat-card" id="stats-button"><span class="stat-icon" data-icon="chart"></span><div><strong id="month-count">24</strong><span>本月值日人次</span></div><span data-icon="chevron-right"></span></button></div>
+        <p class="local-note"><span data-icon="shield"></span>自动保存在此浏览器。换设备或清理浏览器前，记得下载完整备份。</p>
+      </section>
+    </div>
+    <footer class="page-footer"><span>一起分担，让教室每天都清爽。</span><span>值日小助手<span class="footer-dot">·</span>为班级而造</span></footer>
+  </main>
+  <dialog id="import-dialog" class="modal"><form id="roster-form"><div class="modal-heading"><div><h2>把同学们加进来</h2><p>粘贴全班名单，每行一个名字；也支持逗号、顿号分隔。</p></div><button type="button" class="icon-button" data-close aria-label="关闭"><span data-icon="close"></span></button></div><label class="field-label" for="names-input">同学名单</label><textarea id="names-input" rows="9" placeholder="张三&#10;李四&#10;王五&#10;赵六" maxlength="20000"></textarea><div class="import-count" id="import-count">0 位同学</div><div class="import-options"><label><input type="radio" name="import-mode" value="append" checked>添加到现有名单</label><label><input type="radio" name="import-mode" value="replace">替换全部名单</label></div><p class="form-notice" id="replace-warning" hidden>替换名单会清空现有排班和小组，可以用“撤销”恢复。</p><div class="modal-actions"><button type="button" class="button" id="manage-roster-button">管理现有名单</button><div><button type="button" class="button" data-close>取消</button><button class="button primary" type="submit" id="save-roster-button">导入名单</button></div></div></form></dialog>
+  <dialog id="manage-dialog" class="modal"><div class="modal-heading"><div><h2>管理同学名单</h2><p>可以改名字；移除同学会同时移除其排班与所在小组。</p></div><button class="icon-button" data-close aria-label="关闭"><span data-icon="close"></span></button></div><div id="manage-list" class="manage-list"></div><div class="modal-actions"><button class="button" data-close>完成</button></div></dialog>
+  <dialog id="group-dialog" class="modal"><form id="group-form"><div class="modal-heading"><div><h2 id="group-dialog-title">组建四人小组</h2><p>选好四位同学，小组就可以整体拖入日历。</p></div><button type="button" class="icon-button" data-close aria-label="关闭"><span data-icon="close"></span></button></div><label class="field-label" for="group-name">小组名称</label><input class="text-input" id="group-name" maxlength="40" required placeholder="例如：第 1 组"><div class="group-picker-heading"><span>选择同学</span><strong id="picked-count">已选 0 / 4 人</strong></div><div class="group-picker" id="group-picker"></div><div class="modal-actions"><button class="button danger-text" type="button" id="delete-group-button" hidden>删除此小组</button><div><button type="button" class="button" data-close>取消</button><button type="submit" class="button primary" id="save-group-button" disabled>保存小组</button></div></div></form></dialog>
+  <dialog id="confirm-dialog" class="modal compact-modal"><div class="modal-heading"><div><h2 id="confirm-title"></h2><p id="confirm-body"></p></div></div><div class="modal-actions"><button class="button" data-close>取消</button><button class="button primary" id="confirm-accept">确认</button></div></dialog>
+  <dialog id="help-dialog" class="modal"><div class="modal-heading"><div><h2>三步，排好值日表</h2><p>单人安排、四人分组，想怎么排都可以。</p></div><button class="icon-button" data-close aria-label="关闭"><span data-icon="close"></span></button></div><ol class="help-steps"><li><span>01</span><div><strong>导入你们班的名单</strong><p>点击名单右上角的 +，粘贴名字。首次使用可以直接替换示例。</p></div></li><li><span>02</span><div><strong>单人拖，或者四个人一起拖</strong><p>在“单个同学”中拖名字；切到“四人小组”，拖整张小组卡片。你可以自动分组，也可以自选四位同学。</p></div></li><li><span>03</span><div><strong>随时调整，打印或备份</strong><p>日期内的名字可以单独移动；拖小组标题能移动该日期的同组成员。拖回左边可取消值日，撤销可恢复上一步。</p></div></li></ol><div class="help-note">手机或键盘操作：先点击（或按回车选择）同学 / 小组，再点击（或按回车选择）日期。触屏也支持拖动卡片左侧的抓手。</div><div class="modal-actions"><button class="button primary" data-close>开始安排</button></div></dialog>
+  <dialog id="stats-dialog" class="modal"><div class="modal-heading"><div><h2>本月值日统计</h2><p id="stats-subtitle"></p></div><button class="icon-button" data-close aria-label="关闭"><span data-icon="close"></span></button></div><div class="stats-list" id="stats-list"></div><div class="modal-actions"><button class="button" data-close>关闭</button></div></dialog>
+  <input type="file" id="backup-input" accept=".json,application/json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="drag-ghost" id="drag-ghost" hidden></div>
+
+</body>
+</html>
